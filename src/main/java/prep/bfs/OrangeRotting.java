@@ -1,4 +1,4 @@
-package prep;
+package prep.bfs;
 
 import java.util.LinkedList;
 

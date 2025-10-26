@@ -17,9 +17,13 @@ public class SimplestDsu {
         if (node <= 0 || node > nodes) {
             throw new IllegalArgumentException("node out of range: " + node);
         }
-        if (parent[node] == -1) return node;
-        // path compression
-        return parent[node] = find(parent[node]);
+
+        // just iterative find without path compression - we focus to get the root
+        while (parent[node] != -1) {
+            node = parent[node];
+        }
+
+        return node;
     }
 
     void union(int nodeA, int nodeB) {
@@ -30,6 +34,7 @@ public class SimplestDsu {
             return; // already in same set
         }
 
+        // make root of A point to root of B - so B becomes new ultimate root
         parent[rA] = rB;
     }
 

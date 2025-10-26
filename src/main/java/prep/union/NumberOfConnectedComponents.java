@@ -10,63 +10,57 @@ public class NumberOfConnectedComponents {
     //
     //Storing the representative/immediate-parent of each vertex takes O(V) space. Furthermore, storing the size of components also takes O(V) space.
     // copied from leetcode
-    int[] parent;
-    int[] size;
+    static int[] parent;
+    static int[] rank;
 
-    private int getParent(int node)
-    {
-        if(node != parent[node])
-        {
-            node = getParent(parent[node]);
+    public static int getParent(int node) {
+        if (node != parent[node]) {
+            parent[node] = getParent(parent[node]); // path compression
         }
 
-        return node;
+        // This bug is super common , returning node instead of ultimate root
+        // that we calculated above using recursion, we did it to return it
+        return parent[node];
     }
 
-    private void union(int nodeA, int nodeB)
-    {
-        int parentA = getParent(nodeA);
-        int parentB = getParent(nodeB);
+    public static void union(int nodeA, int nodeB) {
+        int rootA = getParent(nodeA);
+        int rootB = getParent(nodeB);
 
-        if(size[parentA] >= size[parentB])
-        {
-            size[parentA] += size[parentB];
-            parent[parentB] = parentA;
-        }
-        else
-        {
-            size[parentB] += size[parentA];
-            parent[parentA] = parentB;
+        if (rootA == rootB) return;
+
+        if (rank[rootA] < rank[rootB]) {
+            parent[rootA] = rootB;
+        } else if (rank[rootA] > rank[rootB]) {
+            parent[rootB] = rootA;
+        } else {
+            parent[rootB] = rootA;
+            rank[rootA]++; // increase rank when two equal-height trees merge / two sets with same size
         }
     }
 
-
-    public int countComponents(int n, int[][] edges) {
-
+    public static int countComponents(int n, int[][] edges) {
         parent = new int[n];
-        size = new int[n];
-        for(int i = 0; i < n;i++)
-        {
+        rank = new int[n];
+        for (int i = 0; i < n; i++) {
             parent[i] = i;
-            size[i] = 1;
+            rank[i] = 0;
         }
 
-        int e = edges.length;
-        for(int i = 0;i < e;i++)
-        {
-            union(edges[i][0], edges[i][1]);
+        for (int[] e : edges) {
+            union(e[0], e[1]);
         }
 
         int cnt = 0;
-
-        for(int i = 0;i < n;i++)
-        {
-            if(parent[i] == i){
+        for (int i = 0; i < n; i++) {
+            if (getParent(i) == i) {
                 cnt++;
             }
         }
-
         return cnt;
+    }
 
+    public static void main(String[] args) {
+        countComponents(5, new int[][]{{0,1},{1,2},{3,4}});
     }
 }
